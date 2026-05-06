@@ -1,15 +1,38 @@
 // UI rendering and event handling
 const UI = (() => {
   const boardEl = document.getElementById('board');
+  const boardStart = document.getElementById('board-start');
+  const btnStart = document.getElementById('btn-start');
   const timerEl = document.getElementById('timer');
   const btnNew = document.getElementById('btn-new');
+  const btnHelp = document.getElementById('btn-help');
+  const helpOverlay = document.getElementById('help-overlay');
+  const btnHelpClose = document.getElementById('btn-help-close');
   const btnPause = document.getElementById('btn-pause');
   const btnNotes = document.getElementById('btn-notes');
   const btnHint = document.getElementById('btn-hint');
+  const btnVim = document.getElementById('btn-vim');
+  const vimIndicator = document.getElementById('vim-indicator');
   const diffSelect = document.getElementById('difficulty');
+
+  // Vim mode state (UI-only, no game logic involved)
+  let vimMode = false;
+  let vimInsert = false;
+  let pendingG = false;  // true after pressing 'g', waiting for 'g' to complete 'gg'
 
   function init() {
     btnNew.addEventListener('click', startNewGame);
+
+    btnStart.addEventListener('click', () => {
+      Game.startTimer();
+      boardStart.hidden = true;
+    });
+
+    btnHelp.addEventListener('click', () => helpOverlay.hidden = false);
+    btnHelpClose.addEventListener('click', () => helpOverlay.hidden = true);
+    helpOverlay.addEventListener('click', e => {
+      if (e.target === helpOverlay) helpOverlay.hidden = true;
+    });
 
     btnPause.addEventListener('click', () => {
       const paused = Game.togglePause();
@@ -26,6 +49,21 @@ const UI = (() => {
     btnHint.addEventListener('click', () => {
       Game.applyHint();
       render();
+    });
+
+    btnVim.addEventListener('click', () => {
+      vimMode = !vimMode;
+      btnVim.classList.toggle('active', vimMode);
+      if (vimMode) {
+        // Select first cell if nothing selected so hjkl works immediately
+        if (Game.getState().selected === null) {
+          Game.selectCell(0);
+          render();
+        }
+        setVimInsert(false);
+      } else {
+        setVimInsert(false);
+      }
     });
 
     document.querySelectorAll('.num-btn').forEach(btn => {
@@ -54,6 +92,10 @@ const UI = (() => {
       btnNotes.classList.remove('active');
       btnPause.textContent = '⏸';
       boardEl.classList.remove('paused');
+      pendingG = false;
+      setVimInsert(false);
+      timerEl.textContent = '00:00';
+      boardStart.hidden = false;
       render();
       boardEl.classList.remove('loading');
     }, 30);
@@ -109,6 +151,10 @@ const UI = (() => {
     // Attach cell tap events
     boardEl.querySelectorAll('.cell').forEach(cell => {
       cell.addEventListener('click', () => {
+        if (!Game.getState().started) {
+          Game.startTimer();
+          boardStart.hidden = true;
+        }
         Game.selectCell(parseInt(cell.dataset.index));
         render();
       });
@@ -142,11 +188,148 @@ const UI = (() => {
     });
   }
 
+  function setVimInsert(on) {
+    vimInsert = on;
+    if (!vimMode) {
+      vimIndicator.textContent = '';
+      vimIndicator.className = '';
+      return;
+    }
+    vimIndicator.textContent = vimInsert ? '-- INSERT --' : '-- NORMAL --';
+    vimIndicator.className = vimInsert ? 'insert' : 'normal';
+  }
+
+  function moveCell(sel, key) {
+    if (sel === null) return 0;
+    const row = Math.floor(sel / 9);
+    const col = sel % 9;
+    if (key === 'ArrowUp'    || key === 'k') return row > 0 ? sel - 9 : sel;
+    if (key === 'ArrowDown'  || key === 'j') return row < 8 ? sel + 9 : sel;
+    if (key === 'ArrowLeft'  || key === 'h') return col > 0 ? sel - 1 : sel;
+    if (key === 'ArrowRight' || key === 'l') return col < 8 ? sel + 1 : sel;
+    return sel;
+  }
+
+  // Extended vim motions (NORMAL mode only)
+  function vimMotion(key, sel) {
+    const row = Math.floor(sel / 9);
+    const col = sel % 9;
+
+    switch (key) {
+      case '0': return row * 9;                          // start of row
+      case '$': return row * 9 + 8;                      // end of row
+      case 'G': return 72 + col;                         // last row, same col
+      case 'H': return col;                              // first row, same col  (High)
+      case 'M': return 36 + col;                         // row 4, same col     (Middle)
+      case 'L': return 72 + col;                         // last row, same col  (Low)
+      case 'w': {                                        // next 3-col block start (word forward)
+        const nextCol = Math.floor(col / 3) * 3 + 3;
+        if (nextCol > 8) return row < 8 ? (row + 1) * 9 : sel;
+        return row * 9 + nextCol;
+      }
+      case 'b': {                                        // prev 3-col block start (word back)
+        const blockStart = Math.floor(col / 3) * 3;
+        if (col === blockStart) {
+          if (blockStart === 0) return row > 0 ? (row - 1) * 9 + 6 : sel;
+          return row * 9 + blockStart - 3;
+        }
+        return row * 9 + blockStart;
+      }
+      case '}': {                                        // next 3-row block start (paragraph down)
+        const nextRow = Math.floor(row / 3) * 3 + 3;
+        return nextRow > 8 ? sel : nextRow * 9 + col;
+      }
+      case '{': {                                        // prev 3-row block start (paragraph up)
+        const blockRow = Math.floor(row / 3) * 3;
+        if (row === blockRow) {
+          if (blockRow === 0) return sel;
+          return (blockRow - 3) * 9 + col;
+        }
+        return blockRow * 9 + col;
+      }
+      default: return sel;
+    }
+  }
+
+  const MOTION_KEYS = new Set(['0', '$', 'G', 'H', 'M', 'L', 'w', 'b', '{', '}']);
+
+  function ensureStarted() {
+    if (!Game.getState().started) {
+      Game.startTimer();
+      boardStart.hidden = true;
+    }
+  }
+
   function onKey(e) {
+    if (e.key === 'Escape' && !helpOverlay.hidden) {
+      helpOverlay.hidden = true;
+      return;
+    }
     const state = Game.getState();
     if (state.paused) return;
     const sel = state.selected;
 
+    if (vimMode) {
+      onVimKey(e, sel);
+    } else {
+      onDefaultKey(e, sel);
+    }
+  }
+
+  function onVimKey(e, sel) {
+    ensureStarted();
+    if (vimInsert) {
+      // INSERT mode
+      if (e.key === 'Escape') {
+        setVimInsert(false);
+      } else if ('123456789'.includes(e.key) && e.key.length === 1) {
+        Game.inputNumber(parseInt(e.key));
+        render();
+      } else if (e.key === 'Backspace' || e.key === '0') {
+        Game.inputNumber(0);
+        render();
+      } else if (['h','j','k','l','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        const next = moveCell(Game.getState().selected ?? 0, e.key);
+        Game.selectCell(next);
+        render();
+      }
+    } else {
+      // NORMAL mode
+      const cur = sel ?? 0;
+
+      // Handle pending 'g' → waiting for second 'g' to form 'gg'
+      if (pendingG) {
+        pendingG = false;
+        if (e.key === 'g') {
+          e.preventDefault();
+          Game.selectCell(0);
+          render();
+        }
+        return;
+      }
+
+      if (e.key === 'g') {
+        pendingG = true;
+      } else if (e.key === 'i') {
+        if (sel !== null && !Game.getState().given[sel]) setVimInsert(true);
+      } else if (e.key === 'x') {
+        Game.inputNumber(0);
+        render();
+      } else if (['h','j','k','l','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        Game.selectCell(moveCell(cur, e.key));
+        render();
+      } else if (MOTION_KEYS.has(e.key)) {
+        e.preventDefault();
+        Game.selectCell(vimMotion(e.key, cur));
+        render();
+      }
+    }
+  }
+
+  function onDefaultKey(e, sel) {
+    ensureStarted();
     if ('123456789'.includes(e.key) && e.key.length === 1) {
       Game.inputNumber(parseInt(e.key));
       render();
@@ -157,15 +340,9 @@ const UI = (() => {
       const on = Game.toggleNotesMode();
       btnNotes.classList.toggle('active', on);
       render();
-    } else if (sel !== null) {
-      let next = sel;
-      if (e.key === 'ArrowUp') next = Math.max(0, sel - 9);
-      else if (e.key === 'ArrowDown') next = Math.min(80, sel + 9);
-      else if (e.key === 'ArrowLeft') next = Math.max(0, sel - 1);
-      else if (e.key === 'ArrowRight') next = Math.min(80, sel + 1);
-      else return;
+    } else if (sel !== null && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) {
       e.preventDefault();
-      Game.selectCell(next);
+      Game.selectCell(moveCell(sel, e.key));
       render();
     }
   }

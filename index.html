@@ -17,6 +17,7 @@
     <header>
       <h1>Sudoku</h1>
       <div id="timer-area">
+        <button id="btn-help" aria-label="Help">?</button>
         <button id="btn-pause" aria-label="Pause">⏸</button>
         <div id="timer">00:00</div>
       </div>
@@ -31,9 +32,16 @@
       </select>
       <button id="btn-notes">Notes</button>
       <button id="btn-hint">Hint</button>
+      <button id="btn-vim">Vim</button>
     </div>
 
-    <div id="board"></div>
+    <div id="board-wrap">
+      <div id="board"></div>
+      <div id="board-start" hidden>
+        <button id="btn-start">▶ Start</button>
+      </div>
+    </div>
+    <div id="vim-indicator" aria-live="polite"></div>
 
     <div id="numpad">
       <button class="num-btn" data-num="1">1</button>
@@ -46,6 +54,69 @@
       <button class="num-btn" data-num="8">8</button>
       <button class="num-btn" data-num="9">9</button>
       <button class="num-btn erase" data-num="0">✕</button>
+    </div>
+  </div>
+
+  <!-- Help modal -->
+  <div id="help-overlay" hidden>
+    <div id="help-card" role="dialog" aria-modal="true" aria-label="Help">
+      <div id="help-header">
+        <h2>How to Play</h2>
+        <button id="btn-help-close" aria-label="Close">✕</button>
+      </div>
+      <div id="help-body">
+
+        <section>
+          <h3>Game</h3>
+          <table>
+            <tr><td>Tap a cell</td><td>Select it</td></tr>
+            <tr><td>Tap a number</td><td>Fill selected cell</td></tr>
+            <tr><td>Notes</td><td>Toggle pencil-mark mode</td></tr>
+            <tr><td>Hint</td><td>Reveal a random empty cell</td></tr>
+            <tr><td>✕</td><td>Erase cell</td></tr>
+          </table>
+        </section>
+
+        <section>
+          <h3>Keyboard (default)</h3>
+          <table>
+            <tr><td>Arrow keys</td><td>Move cursor</td></tr>
+            <tr><td>1 – 9</td><td>Fill number</td></tr>
+            <tr><td>0 / Backspace</td><td>Erase cell</td></tr>
+            <tr><td>n</td><td>Toggle Notes mode</td></tr>
+          </table>
+        </section>
+
+        <section>
+          <h3>Vim mode — movement</h3>
+          <table>
+            <tr><td><kbd>h j k l</kbd></td><td>Left / Down / Up / Right</td></tr>
+            <tr><td><kbd>0</kbd></td><td>Start of row</td></tr>
+            <tr><td><kbd>$</kbd></td><td>End of row</td></tr>
+            <tr><td><kbd>gg</kbd></td><td>Top-left cell</td></tr>
+            <tr><td><kbd>G</kbd></td><td>Last row, same column</td></tr>
+            <tr><td><kbd>H</kbd></td><td>First row, same column</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Middle row, same column</td></tr>
+            <tr><td><kbd>L</kbd></td><td>Last row, same column</td></tr>
+            <tr><td><kbd>w</kbd></td><td>Next 3-col block (word forward)</td></tr>
+            <tr><td><kbd>b</kbd></td><td>Prev 3-col block (word back)</td></tr>
+            <tr><td><kbd>}</kbd></td><td>Next 3-row block (paragraph ↓)</td></tr>
+            <tr><td><kbd>{</kbd></td><td>Prev 3-row block (paragraph ↑)</td></tr>
+          </table>
+        </section>
+
+        <section>
+          <h3>Vim mode — editing</h3>
+          <table>
+            <tr><td><kbd>i</kbd></td><td>Enter INSERT mode</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Return to NORMAL mode</td></tr>
+            <tr><td><kbd>x</kbd></td><td>Erase cell (NORMAL)</td></tr>
+            <tr><td>1 – 9</td><td>Fill number (INSERT)</td></tr>
+            <tr><td>0 / Backspace</td><td>Erase cell (INSERT)</td></tr>
+          </table>
+        </section>
+
+      </div>
     </div>
   </div>
 

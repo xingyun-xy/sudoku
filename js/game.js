@@ -29,7 +29,13 @@ const Game = (() => {
     state.timer = 0;
     state.complete = false;
 
+    state.started = false;
     state.paused = false;
+  }
+
+  function startTimer() {
+    if (state.started || state.complete) return;
+    state.started = true;
     state.timerInterval = setInterval(() => {
       state.timer++;
       UI.updateTimer(state.timer);
@@ -129,7 +135,7 @@ const Game = (() => {
   }
 
   function togglePause() {
-    if (state.complete) return false;
+    if (!state.started || state.complete) return false;
     state.paused = !state.paused;
     if (state.paused) {
       clearInterval(state.timerInterval);
@@ -152,5 +158,5 @@ const Game = (() => {
     return state;
   }
 
-  return { newGame, selectCell, inputNumber, togglePause, toggleNotesMode, applyHint, getErrors, getPeers, getState };
+  return { newGame, startTimer, selectCell, inputNumber, togglePause, toggleNotesMode, applyHint, getErrors, getPeers, getState };
 })();

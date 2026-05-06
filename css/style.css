@@ -58,6 +58,22 @@ h1 {
   gap: 8px;
 }
 
+#btn-help {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1.5px solid #ddd;
+  background: white;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  color: #888;
+}
+
+#btn-help:active {
+  background: #e8e8e8;
+}
+
 #btn-pause {
   width: 34px;
   height: 34px;
@@ -141,6 +157,43 @@ h1 {
 }
 
 /* Board */
+#board-wrap {
+  position: relative;
+  line-height: 0; /* prevent gap between board and overlay */
+}
+
+#board-start {
+  position: absolute;
+  inset: 0;
+  background: rgba(240, 242, 245, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+}
+
+#board-start[hidden] {
+  display: none;
+}
+
+#btn-start {
+  padding: 14px 40px;
+  background: var(--color-primary);
+  color: white;
+  border: none;
+  border-radius: 14px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 1px;
+  box-shadow: 0 4px 16px rgba(74, 144, 226, 0.4);
+}
+
+#btn-start:active {
+  opacity: 0.85;
+  transform: scale(0.97);
+}
+
 #board {
   display: grid;
   grid-template-columns: repeat(9, var(--cell-size));
@@ -242,6 +295,30 @@ h1 {
   line-height: 1;
 }
 
+/* Vim mode indicator */
+#vim-indicator {
+  width: 100%;
+  height: 24px;
+  font-size: 13px;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-align: center;
+  border-radius: 6px;
+  line-height: 24px;
+  transition: background 0.15s, color 0.15s;
+}
+
+#vim-indicator.normal {
+  background: #e8eaf6;
+  color: #3949ab;
+}
+
+#vim-indicator.insert {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
 /* Number pad */
 #numpad {
   display: grid;
@@ -271,6 +348,117 @@ h1 {
 .num-btn.erase {
   color: #999;
   font-size: 20px;
+}
+
+/* Help modal */
+#help-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+#help-overlay[hidden] {
+  display: none;
+}
+
+#help-card {
+  background: white;
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-width: 480px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#help-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid #eee;
+  flex-shrink: 0;
+}
+
+#help-header h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+#btn-help-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: #f0f0f0;
+  font-size: 14px;
+  cursor: pointer;
+  color: #555;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#help-body {
+  overflow-y: auto;
+  padding: 16px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  -webkit-overflow-scrolling: touch;
+}
+
+#help-body section h3 {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--color-primary);
+  margin-bottom: 8px;
+}
+
+#help-body table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#help-body tr {
+  border-bottom: 1px solid #f5f5f5;
+}
+
+#help-body tr:last-child {
+  border-bottom: none;
+}
+
+#help-body td {
+  padding: 7px 4px;
+  font-size: 14px;
+  color: #333;
+  vertical-align: middle;
+}
+
+#help-body td:first-child {
+  width: 48%;
+  color: #555;
+}
+
+kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  background: #f0f2f5;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 12px;
+  color: #333;
+  white-space: nowrap;
 }
 
 /* Win overlay */
