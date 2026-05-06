@@ -350,6 +350,200 @@ h1 {
   font-size: 20px;
 }
 
+/* Records modal */
+#records-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+#records-overlay[hidden] { display: none; }
+
+#records-card {
+  background: white;
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-width: 480px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#records-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid #eee;
+  flex-shrink: 0;
+}
+
+#records-header h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+#btn-records-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: #f0f0f0;
+  font-size: 14px;
+  cursor: pointer;
+  color: #555;
+}
+
+#records-body {
+  overflow-y: auto;
+  padding: 16px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  -webkit-overflow-scrolling: touch;
+}
+
+#records-body section h3 {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--color-primary);
+  margin-bottom: 10px;
+}
+
+.best-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.best-card {
+  background: #f8f9ff;
+  border-radius: 10px;
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.best-label {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 4px;
+}
+
+.best-time {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a2e;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+}
+
+.best-count {
+  font-size: 11px;
+  color: #aaa;
+  margin-top: 3px;
+}
+
+.total-stat {
+  font-size: 28px;
+  font-weight: 800;
+  color: #1a1a2e;
+}
+
+.record-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.record-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.record-row:last-child { border-bottom: none; }
+
+.record-diff {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  min-width: 54px;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.record-diff.easy   { background: #e8f5e9; color: #2e7d32; }
+.record-diff.medium { background: #fff3e0; color: #e65100; }
+.record-diff.hard   { background: #fce4ec; color: #c62828; }
+
+.record-time {
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #333;
+  flex: 1;
+}
+
+.record-date {
+  font-size: 13px;
+  color: #aaa;
+}
+
+.no-records {
+  color: #bbb;
+  font-size: 14px;
+  text-align: center;
+  padding: 20px 0;
+}
+
+/* Records button */
+#btn-records {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1.5px solid #ddd;
+  background: white;
+  font-size: 17px;
+  cursor: pointer;
+  color: #888;
+}
+
+#btn-records:active { background: #e8e8e8; }
+
+/* Win actions row */
+#win-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+#win-card #btn-see-records {
+  padding: 14px 24px;
+  background: white;
+  color: var(--color-primary);
+  border: 1.5px solid var(--color-primary);
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#win-card #btn-again {
+  padding: 14px 24px;
+}
+
 /* Help modal */
 #help-overlay {
   position: fixed;

@@ -109,6 +109,12 @@ const Game = (() => {
     if (getErrors().size === 0) {
       state.complete = true;
       clearInterval(state.timerInterval);
+      History.save({
+        id: Date.now(),
+        date: new Date().toISOString(),
+        difficulty: state.difficulty,
+        time: state.timer,
+      });
       setTimeout(() => UI.showWin(state.timer), 400);
     }
   }

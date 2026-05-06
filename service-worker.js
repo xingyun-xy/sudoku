@@ -1,9 +1,10 @@
-const CACHE = 'sudoku-v1';
+const CACHE = 'sudoku-v2';
 const ASSETS = [
   './',
   './index.html',
   './css/style.css',
   './js/generator.js',
+  './js/history.js',
   './js/game.js',
   './js/ui.js',
   './manifest.json',

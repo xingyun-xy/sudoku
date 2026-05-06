@@ -5,6 +5,10 @@ const UI = (() => {
   const btnStart = document.getElementById('btn-start');
   const timerEl = document.getElementById('timer');
   const btnNew = document.getElementById('btn-new');
+  const btnRecords = document.getElementById('btn-records');
+  const recordsOverlay = document.getElementById('records-overlay');
+  const recordsBody = document.getElementById('records-body');
+  const btnRecordsClose = document.getElementById('btn-records-close');
   const btnHelp = document.getElementById('btn-help');
   const helpOverlay = document.getElementById('help-overlay');
   const btnHelpClose = document.getElementById('btn-help-close');
@@ -26,6 +30,15 @@ const UI = (() => {
     btnStart.addEventListener('click', () => {
       Game.startTimer();
       boardStart.hidden = true;
+    });
+
+    btnRecords.addEventListener('click', () => {
+      renderRecords();
+      recordsOverlay.hidden = false;
+    });
+    btnRecordsClose.addEventListener('click', () => recordsOverlay.hidden = true);
+    recordsOverlay.addEventListener('click', e => {
+      if (e.target === recordsOverlay) recordsOverlay.hidden = true;
     });
 
     btnHelp.addEventListener('click', () => helpOverlay.hidden = false);
@@ -167,17 +180,65 @@ const UI = (() => {
     timerEl.textContent = `${m}:${s}`;
   }
 
-  function showWin(seconds) {
+  function fmtTime(seconds) {
     const m = String(Math.floor(seconds / 60)).padStart(2, '0');
     const s = String(seconds % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
 
+  function fmtDate(isoString) {
+    return new Date(isoString).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  }
+
+  function renderRecords() {
+    const { total, count, best, recent } = History.getStats();
+    const difficulties = ['easy', 'medium', 'hard'];
+
+    const bestCards = difficulties.map(d => `
+      <div class="best-card">
+        <div class="best-label">${d.charAt(0).toUpperCase() + d.slice(1)}</div>
+        <div class="best-time">${best[d] !== undefined ? fmtTime(best[d]) : '--:--'}</div>
+        <div class="best-count">${count[d] || 0} games</div>
+      </div>
+    `).join('');
+
+    const recentRows = recent.length === 0
+      ? '<div class="no-records">No games yet</div>'
+      : recent.map(r => `
+        <div class="record-row">
+          <span class="record-diff ${r.difficulty}">${r.difficulty}</span>
+          <span class="record-time">${fmtTime(r.time)}</span>
+          <span class="record-date">${fmtDate(r.date)}</span>
+        </div>
+      `).join('');
+
+    recordsBody.innerHTML = `
+      <section>
+        <h3>Best Times</h3>
+        <div class="best-cards">${bestCards}</div>
+      </section>
+      <section>
+        <h3>Total Completed</h3>
+        <div class="total-stat">${total} games</div>
+      </section>
+      <section>
+        <h3>Recent Games</h3>
+        <div class="record-list">${recentRows}</div>
+      </section>
+    `;
+  }
+
+  function showWin(seconds) {
     const overlay = document.createElement('div');
     overlay.id = 'win-overlay';
     overlay.innerHTML = `
       <div id="win-card">
         <h2>Puzzle Complete!</h2>
-        <p>Time: ${m}:${s}</p>
-        <button id="btn-again">Play Again</button>
+        <p>Time: ${fmtTime(seconds)}</p>
+        <div id="win-actions">
+          <button id="btn-again">Play Again</button>
+          <button id="btn-see-records">Records</button>
+        </div>
       </div>
     `;
     document.body.appendChild(overlay);
@@ -185,6 +246,11 @@ const UI = (() => {
     overlay.querySelector('#btn-again').addEventListener('click', () => {
       overlay.remove();
       startNewGame();
+    });
+    overlay.querySelector('#btn-see-records').addEventListener('click', () => {
+      overlay.remove();
+      renderRecords();
+      recordsOverlay.hidden = false;
     });
   }
 
@@ -261,9 +327,9 @@ const UI = (() => {
   }
 
   function onKey(e) {
-    if (e.key === 'Escape' && !helpOverlay.hidden) {
-      helpOverlay.hidden = true;
-      return;
+    if (e.key === 'Escape') {
+      if (!recordsOverlay.hidden) { recordsOverlay.hidden = true; return; }
+      if (!helpOverlay.hidden) { helpOverlay.hidden = true; return; }
     }
     const state = Game.getState();
     if (state.paused) return;
