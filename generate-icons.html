@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Icon Generator</title>
+  <style>
+    body { font-family: -apple-system, sans-serif; padding: 40px; background: #f5f5f5; }
+    h1 { font-size: 20px; margin-bottom: 24px; }
+    .row { display: flex; gap: 40px; flex-wrap: wrap; }
+    .item { text-align: center; }
+    canvas { display: block; border-radius: 22%; box-shadow: 0 4px 16px rgba(0,0,0,0.15); margin-bottom: 12px; }
+    button {
+      display: block; width: 100%; padding: 8px 0;
+      background: #4a90e2; color: white; border: none;
+      border-radius: 8px; font-size: 14px; cursor: pointer;
+      margin-top: 6px;
+    }
+    button:hover { opacity: 0.85; }
+    p { color: #666; font-size: 14px; margin-top: 32px; line-height: 1.6; }
+    code { background: #e8e8e8; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>Sudoku — Icon Generator</h1>
+  <div class="row" id="container"></div>
+  <p>
+    <strong>Steps:</strong><br>
+    1. Click each download button to save the PNG files.<br>
+    2. Move them into the <code>icons/</code> folder of the project.<br>
+    3. <code>git add icons/ &amp;&amp; git commit -m "add PNG icons" &amp;&amp; git push</code><br>
+    4. After deploy, re-add to iPad home screen — the custom icon will appear.
+  </p>
+
+  <script>
+    const sizes = [
+      { size: 512, label: '512×512 (manifest)', filename: 'icon-512.png' },
+      { size: 192, label: '192×192 (manifest)', filename: 'icon-192.png' },
+      { size: 180, label: '180×180 (apple-touch-icon)', filename: 'apple-touch-icon.png' },
+    ];
+
+    function drawIcon(canvas, size) {
+      const ctx = canvas.getContext('2d');
+      const s = size;
+      const pad = s * 0.09;
+      const r = s * 0.17;
+
+      // Background
+      ctx.fillStyle = '#4a90e2';
+      roundRect(ctx, 0, 0, s, s, r);
+      ctx.fill();
+
+      // Grid area
+      const gx = pad, gy = pad, gw = s - pad * 2, gh = s - pad * 2;
+      const cell = gw / 3;
+
+      // Grid lines (white)
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = s * 0.025;
+      ctx.lineJoin = 'round';
+
+      // Outer border
+      ctx.strokeRect(gx, gy, gw, gh);
+
+      // Inner lines
+      for (let i = 1; i <= 2; i++) {
+        // vertical
+        ctx.beginPath();
+        ctx.moveTo(gx + cell * i, gy);
+        ctx.lineTo(gx + cell * i, gy + gh);
+        ctx.stroke();
+        // horizontal
+        ctx.beginPath();
+        ctx.moveTo(gx, gy + cell * i);
+        ctx.lineTo(gx + gw, gy + cell * i);
+        ctx.stroke();
+      }
+
+      // Numbers
+      const nums = [
+        [0, 0, '5'], [1, 2, '3'], [2, 1, '7'],
+        [0, 2, '2'], [2, 2, '9'],
+      ];
+      ctx.fillStyle = 'white';
+      ctx.font = `bold ${Math.round(cell * 0.68)}px -apple-system, Arial, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (const [col, row, n] of nums) {
+        const cx = gx + cell * col + cell / 2;
+        const cy = gy + cell * row + cell / 2;
+        ctx.fillText(n, cx, cy);
+      }
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    const container = document.getElementById('container');
+
+    for (const { size, label, filename } of sizes) {
+      const div = document.createElement('div');
+      div.className = 'item';
+
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      // Display at 2x smaller for large sizes
+      const displaySize = Math.min(size, 192);
+      canvas.style.width = displaySize + 'px';
+      canvas.style.height = displaySize + 'px';
+      drawIcon(canvas, size);
+
+      const labelEl = document.createElement('div');
+      labelEl.textContent = label;
+      labelEl.style.fontSize = '13px';
+      labelEl.style.color = '#555';
+
+      const btn = document.createElement('button');
+      btn.textContent = `Download ${filename}`;
+      btn.addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.download = filename;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      });
+
+      div.appendChild(canvas);
+      div.appendChild(labelEl);
+      div.appendChild(btn);
+      container.appendChild(div);
+    }
+  </script>
+</body>
+</html>
